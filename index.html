@@ -203,7 +203,7 @@ P.forEach((p,i)=>{if(!open[i])return;const R=640*open[i]*(1+.04*Math.sin(k*1.7))
 // path strip from this slice to the next one nearer
 const n=z-ST,e=Math.max(60,n-cz),strip=(a,b,w,c)=>{if(z<=P[a][1]||z>P[b][1]+ST*.5)return;const x1=along(a,b,z),x2=along(a,b,n),y1=sy(height(x1,z),d),y2=sy(height(x2,n),e)+1;if(y2<y1)return;g.fillStyle=css(mix(c,ICE,F*.9));g.beginPath();g.moveTo(sx(x1-w,d),y1);g.lineTo(sx(x1+w,d),y1);g.lineTo(sx(x2+w,e),y2);g.lineTo(sx(x2-w,e),y2);g.fill()};
 EDGES.forEach(([a,b])=>strip(a,b,34,PATH));
-walked.forEach(([a,b])=>{if(P[b][1]>P[a][1])strip(a,b,6,TRAIL)});if(hop&&!FIRST&&z<=me.z+ST)strip(hop[0],hop[1],6,TRAIL)}
+walked.forEach(([a,b])=>{if(P[b][1]>P[a][1])strip(a,b,6,TRAIL)});if(hop&&z<=(FIRST?me.reach:me.z+ST))strip(hop[0],hop[1],6,TRAIL)}
 // visitor, and the mote of light that keeps them company
 {const d=FIRST?330:me.back,k=f/d,w=Math.sin(me.step);g.save();if(!FIRST){g.translate(sx(me.x,d),sy(gy+rise,d));g.scale(k,k);g.rotate(w*.012);g.fillStyle='#27467D';g.globalAlpha=.2;g.beginPath();g.ellipse(8,0,54,9,0,0,7);g.fill();g.globalAlpha=1;
 BODY.forEach(([c,p],n)=>{g.fillStyle=c;g.fill(p)});}
@@ -238,7 +238,8 @@ const end=()=>{run++;finish=null;busy=false;cv.classList.remove('moving');settle
 if(calm.matches){end();return}
 busy=true;finish=end;cv.classList.add('moving');const T=ahead?3600:level?2600:1000,t0=performance.now();if(ahead)me.hop=[from,to];
 const tick=now=>{if(n!==run)return;const t=Math.min(1,(now-t0)/T);
-if(ahead||level){const e=smooth(t);me.z=ahead?a[1]+(b[1]-a[1])*e:a[1];me.x=ahead?along(from,to,me.z):a[0]+(b[0]-a[0])*e;me.off=o0+(o1-o0)*e;me.back=BACK()+(FIRST?0:70)*Math.sin(Math.PI*e);me.step=e*(ahead?26:18);me.lead=ahead?Math.min(1,Math.sin(Math.PI*e)*1.5):0;open[to]=Math.max(was[to],smooth((t-.3)/.7))}
+if(ahead||level){const e=smooth(t);me.z=ahead?a[1]+(b[1]-a[1])*e:a[1];me.x=ahead?along(from,to,me.z):a[0]+(b[0]-a[0])*e;me.off=o0+(o1-o0)*e;me.back=BACK()+(FIRST?0:70)*Math.sin(Math.PI*e);me.step=e*(ahead?26:18);me.reach=a[1]+(b[1]-a[1]+80)*smooth(t/.3); // in first person the red line runs ahead to where you chose to go
+me.lead=ahead?Math.min(1,Math.sin(Math.PI*e)*1.5):0;open[to]=Math.max(was[to],smooth((t-.3)/.7))}
 else{me.veil=t<.5?smooth(t*2):smooth(2-t*2);if(t>=.5&&me.z!==b[1]){const v=me.veil;settle();me.veil=v}}
 draw();if(t<1)requestAnimationFrame(tick);else end()};requestAnimationFrame(tick)};
 const halt=()=>{run++;busy=false;finish=null;cv.classList.remove('moving');$('here').classList.remove('away');$('here').inert=false};
