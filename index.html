@@ -216,7 +216,7 @@ EDGES.forEach(([a,b])=>strip(a,b,34,PATH));
 walked.forEach(([a,b])=>{if(P[b][1]>P[a][1])strip(a,b,6,TRAIL)});if(hop&&z<=(FIRST?me.reach:me.z+ST))strip(hop[0],hop[1],6,TRAIL)}
 // visitor, and the mote of light that keeps them company
 {const d=FIRST?330:me.back,k=f/d,w=Math.sin(me.step);g.save();if(!FIRST){g.translate(sx(me.x,d),sy(gy+rise,d));g.scale(k,k);g.fillStyle='#27467D';g.globalAlpha=.25;g.beginPath();g.ellipse(8,0,60,9,0,0,7);g.fill();
-me.fig=[sx(me.x,d),sy(gy+rise,d),k,w*.012,1-(me.veil||0),up,sy(gy+rise-4-(1-up)*120,d)];walker()}
+me.fig=[sx(me.x,d),sy(gy+rise,d),k,w*.012,1-(me.veil||0),up,sy(gy+rise-4-(1-up)*120,d),f/BACK()];walker()}
 g.restore();
 const e=me.lead||0,D2=d+e*430,mz=me.z+e*430,X=hop&&e?along(hop[0],hop[1],Math.min(mz,P[hop[1]][1])):me.x,rt=me.off>=0?1:-1,ox=X+rt*(FIRST?30:46)*(1-e),gx=sx(ox,D2),my2=sy(height(X,mz)*e+gy*(1-e)+rise+158-e*70,D2),ms=Math.max(.3,1.15*f/D2/2.1);
 $('mote').style.transform=`translate(${gx}px,${my2}px) scale(${ms})`;
@@ -225,12 +225,11 @@ g.save();g.globalCompositeOperation='soft-light';const pool=(x,y,a,b,o)=>{g.save
 pool(gx,my2,150*f/D2,150*f/D2,.95*(1-e*.4));if(e)pool(gx,sy(height(X,mz),D2),260*f/D2,60*f/D2,e);g.restore();
 if(up&&FIRST){g.save();g.translate(sx(me.x,d),sy(gy+rise-(FIRST?70:4)-(1-up)*120,d));g.scale(k*.62,k*.62);g.globalAlpha=up;g.fillStyle='#FAFCFD';g.fill(CLOUD);g.restore()}}
 if(me.veil){g.globalAlpha=me.veil;g.fillStyle='#E4EDF0';g.fillRect(0,0,W,H);g.globalAlpha=1}};
-// Drawn on its own layer, so the static can flicker without repainting the whole scene
-const walker=()=>{if(FIRST||!me.fig)return;const[x,y,k,turn,a,up,cy]=me.fig,q=wg;q.setTransform(D,0,0,D,0,0);q.clearRect(0,0,W,H);q.save();q.globalAlpha=a;q.translate(x,y);q.rotate(turn);q.scale(k,k);
-const grain=(tile,p)=>{const f=q.createPattern(tile,'repeat'),s=2/k;f.setTransform(new DOMMatrix().translate(Math.random()*160*s,Math.random()*160*s).scale(s));q.fillStyle=f;q.fill(p)},line=(p,w)=>{q.strokeStyle='#fff';q.lineWidth=w;q.stroke(p)};
+// Drawn on its own layer. The grain is still, and fixed to the figure as they walk
+const walker=()=>{if(FIRST||!me.fig)return;const[x,y,k,turn,a,up,cy,rest]=me.fig,q=wg;q.setTransform(D,0,0,D,0,0);q.clearRect(0,0,W,H);q.save();q.globalAlpha=a;q.translate(x,y);q.rotate(turn);q.scale(k,k);
+const grain=(tile,p)=>{const f=q.createPattern(tile,'repeat'),s=2/rest;f.setTransform(new DOMMatrix().translate(-80*s,-180).scale(s));q.fillStyle=f;q.fill(p)},line=(p,w)=>{q.strokeStyle='#fff';q.lineWidth=w;q.stroke(p)};
 q.lineJoin='round';grain(LIGHT,SHAPE);q.strokeStyle='#fff';q.lineWidth=9;q.stroke(LOOP);q.strokeStyle='#000';q.lineWidth=4;q.stroke(LOOP);line(PACK,5);grain(DARK,PACK);line(LID,2.5);grain(DARK,LID);line(POCKET,2.5);q.restore();
 if(up){q.save();q.translate(x,cy);q.scale(k*.62,k*.62);q.globalAlpha=up;q.fillStyle='#FAFCFD';q.fill(CLOUD);q.restore()}};
-setInterval(()=>{if(!FIRST&&!busy&&!calm.matches&&!document.hidden&&scrollY<H)walker()},110);
 // [left/right, height, distance, size] of the clouds overhead
 const SKY=[[-1500,1330,3300,3],[-300,1300,3500,2.8],[900,1340,3200,3.1],[2000,1310,3400,3],[-1000,1390,2300,2],[500,1360,2100,2.1],[1500,1420,2200,1.9],[-650,1320,1350,1.5],[760,1330,1250,1.5],[-150,1270,1050,1.6],[-1200,1760,2800,1.3],[700,1840,3000,1.5],[430,1290,520,1.1],[-420,1260,480,1.1]];
 const size=()=>{if(!busy)me.back=BACK();const b=cv.getBoundingClientRect();D=Math.min(2,devicePixelRatio||1);W=b.width;H=b.height;cv.width=wv.width=W*D;cv.height=wv.height=H*D;draw()};
