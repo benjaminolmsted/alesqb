@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Ale SQB</title>
+<meta name="description" content="A small landscape to wander through. Every stop deals you a few cards; keep the ones you want.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@500;800&family=Alegreya:ital,wght@0,400;0,600;1,400&display=swap">
+<link rel="stylesheet" href="shared.css">
+<style>
+nav{padding-block:12px;gap:8px}nav a,nav a:first-child{background:#ffffffe0;padding:0 14px;border-radius:3px 9px 4px 8px}
+#reset{min-height:44px;padding:0 14px;border:0;background:#ffffffe0;border-radius:3px 9px 4px 8px;font:500 18px var(--head);cursor:pointer}#reset:hover{background:#fff}
+header{background:var(--ice);height:100svh;min-height:600px;overflow:clip}body{padding-bottom:36px}
+#call{position:fixed;z-index:8;inset:auto 0 0;height:36px;display:flex;gap:.6em;align-items:center;justify-content:center;background:var(--navy);color:var(--ice);font:500 17px/1 var(--head);text-decoration:none}#call u{text-underline-offset:.2em}#call:focus-visible{outline-color:var(--ice);outline-offset:-5px}
+#scene{position:absolute;inset:0;width:100%;height:100%}
+.stop *{transition:fill .9s .5s,stroke .9s .5s}
+.mound{fill:#98AEA1}.a{fill:#C6D2CF}.b{fill:#8C98AD}.w{fill:#B3C0C6}.t{fill:#C6D2CF}.hot{fill:#C6D2CF}.ln{stroke:#8C98AD;fill:none}
+.seen .mound{fill:var(--green)}.seen .a{fill:var(--ice)}.seen .t{fill:var(--navy)}.seen .b{fill:var(--slate)}.seen .w{fill:var(--navy)}.seen .hot{fill:var(--red)}.seen .ln{stroke:var(--sage)}
+.sign text{font:500 21px var(--head);fill:var(--navy);text-anchor:middle}
+#here{position:relative;z-index:2;margin:auto calc(var(--side) + 134px) 60px var(--side);display:grid;grid-template-columns:minmax(300px,360px) minmax(0,1fr);grid-template-rows:auto 1fr;column-gap:26px}
+#text,#go{background:#fff;padding:24px 26px 0}#text{border-radius:4px 14px 0 0}#go{margin-top:-1px;padding:9px 26px 26px;border-radius:0 0 5px 12px;display:grid;gap:10px;justify-items:start;align-content:start}
+#text h1{font-size:clamp(34px,3.2vw,44px);outline:0;margin-bottom:10px}#text p{margin-bottom:.6em}
+.back{background:none;border:0;padding:0;min-height:44px;text-decoration:underline;cursor:pointer;font:500 18px var(--head);text-underline-offset:.2em}
+#dealt{grid-area:1/2/3/3;align-self:end;display:flex;align-items:flex-end;gap:20px}#dealt .card{width:270px;position:relative}#dealt .down{width:150px;height:190px;flex:none}
+.shut{position:absolute;inset:0;z-index:1;border:0;background:none;cursor:pointer;border-radius:13px}.card div .plain,.card div a{position:relative;z-index:2}
+.down .berry{fill:var(--ice)}.down.kept .berry{fill:var(--red)}
+.mini{background:#fff!important;display:flex;flex-direction:column;color:var(--navy);font:800 20px/1.15 var(--head)}.mini svg{height:auto!important;flex:1;min-height:0}.mini span{padding:10px 8px 12px}.words{position:relative;text-align:left;font-size:17px}.words svg{flex:0 0 58px}.words span{padding:10px 12px;flex:1}.words.kept::after{content:'';position:absolute;right:10px;bottom:10px;width:15px;height:15px;border-radius:50%;background:var(--red)}
+#dealt>*{animation:deal .5s ease-out backwards}#dealt>:nth-child(odd){rotate:-1.2deg}#dealt>:nth-child(even){rotate:1deg}
+#dealt .turned{animation:turn .3s ease-out}#dealt .grow,#dealt .shrink{transform-origin:50% 100%}#dealt .grow{animation:grow .28s ease-out}#dealt .shrink{animation:shrink .28s ease-out}
+.card,.down{height:286px;border-radius:13px;box-shadow:0 4px 14px #27467d40}
+.card{background:#fff;overflow:hidden;display:flex;flex-direction:column}
+.card>svg{width:100%;height:84px;display:block;flex:none}
+.card div{padding:13px 16px 16px;display:flex;flex-direction:column;flex:1}
+.card small{font:500 16px var(--head)}.card h3{font:800 23px/1.14 var(--head);margin:4px 0 12px;text-wrap:balance}
+.card .plain{margin-top:auto;align-self:start;min-height:44px;padding:4px 16px;font-size:18px}
+.plain[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+.down{border:0;padding:0;width:100%;cursor:pointer;background:var(--navy);overflow:hidden}.down svg{width:100%;height:100%;display:block}.down:hover{translate:0 -8px}
+#dealt .tall{height:auto;min-height:286px}.tall p{font-size:18px;line-height:1.35;margin:0 0 12px}.tall h3{margin-bottom:6px}.tall a.plain{display:inline-flex;align-items:center;text-decoration:none;margin-top:auto}
+.card .whens{padding:0;flex:none;flex-direction:row;flex-wrap:wrap;gap:8px}.whens .plain{margin:0;padding:4px 12px;font-size:17px}.tall .said{margin:10px 0 0;font-size:16px}
+#pile{position:absolute;z-index:3;right:var(--side);bottom:60px;width:112px;padding:10px 6px 9px;background:#fff;border-radius:4px 12px 5px 10px;text-align:center;text-decoration:none;font:500 17px/1.2 var(--head)}
+#pile span{display:block;position:relative;height:104px;width:62px;margin:0 auto 6px}
+#pile i{position:absolute;inset:auto 0 0;height:92px;border-radius:6px;background:var(--navy);border:4px solid #fff;box-shadow:0 1px 4px #27467d55}
+#pile i.none{background:none;border:2px dashed var(--navy);box-shadow:none}
+#mote{position:absolute;z-index:1;left:0;top:0;width:200px;height:200px;margin:-100px 0 0 -100px;pointer-events:none}#mote i{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,#fff 0 5%,#fffbe8f2 9%,#ffeebfa6 19%,#ffe9b04d 36%,#ffe9b01a 54%,transparent 70%);animation:hover 5s ease-in-out infinite}
+@keyframes hover{0%,100%{transform:translate(0,5px) scale(.94)}40%{transform:translate(5px,-7px) scale(1.06)}70%{transform:translate(-4px,-2px) scale(1)}}
+.pair{display:flex;gap:8px;margin-top:auto}.pair .plain{margin:0!important}
+#reply{width:min(460px,calc(100vw - 32px));margin:max(76px,14vh) auto auto;padding:0;border:0;border-radius:5px 16px 6px 13px;background:#fff;color:var(--navy);box-shadow:0 12px 50px #27467d80}#reply::backdrop{background:#27467d73}
+#reply form{padding:24px 24px 18px}#reply h2{font-size:27px;line-height:1.12;margin-bottom:16px}#reply textarea{min-height:130px;max-height:34vh;font-size:20px;display:block}#reply .row{margin-top:16px;gap:20px;align-items:center}#rs:disabled{opacity:.45;cursor:default}
+.fly{position:fixed;z-index:9;margin:0;pointer-events:none}
+#mine{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:26px;margin:28px 0 34px}
+#mine .card>svg{height:120px}#mine .card{height:auto;min-height:330px;border-bottom:5px solid var(--red)}#mine textarea{margin-top:auto}#mine .back{align-self:start}
+#mine.one{grid-template-columns:minmax(0,380px)}#mine.one h3{font-size:32px}
+#map{width:100%;max-width:560px;height:auto;display:block;border-radius:4px 14px 5px 12px;justify-self:end}
+.hole{r:0;transition:r 2.6s ease-out .4s}.hole.on{r:112px}#dot{transition:transform 3.4s ease-in-out}
+#here{transition:opacity .35s,transform .35s}#here.away{opacity:0;transform:translateY(40px)}
+#route{background:var(--sage);padding:76px var(--side);display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:36px 6vw;align-items:start}#route p{margin:14px 0 26px}
+#list{list-style:none;margin:30px 0 26px;padding:0;display:flex;flex-wrap:wrap;gap:6px 30px}
+#list button{background:none;border:0;padding:6px 0;min-height:44px;font:800 22px/1.2 var(--head);text-decoration:underline 2px;text-underline-offset:.2em;cursor:pointer}
+#list .seen button{text-decoration-color:var(--red)}
+@keyframes deal{from{opacity:0;transform:translate(90px,-150px) rotate(14deg)}}@keyframes grow{from{transform:scale(.56)}}@keyframes shrink{from{transform:scale(1.6)}}@keyframes turn{from{transform:scaleX(0)}}
+.short{display:none}
+@media(max-width:1020px){#route{grid-template-columns:minmax(0,1fr)}#map{justify-self:start}
+#here{display:flex;flex-direction:column;margin:auto 0 36px}
+#dealt{order:-1;align-self:stretch;gap:14px;padding:10px var(--side) 14px}#dealt .down{width:104px;height:132px}#dealt .card{width:min(250px,calc(100vw - 2*var(--side) - 118px));height:auto;min-height:196px}
+#dealt .card:not(.tall)>svg{height:52px}#dealt .card div{padding:11px 13px 12px}#dealt .card h3{font-size:20px;margin-bottom:12px}#dealt .card small{font-size:15px}#dealt .card .plain{padding:4px 13px;font-size:17px}.mini{font-size:16px}.words{font-size:14px}.words svg{display:none!important}.words span{padding:9px 9px}.words.kept::after{width:12px;height:12px;right:7px;bottom:7px}
+#dealt .tall{min-height:0}#dealt .tall>svg{height:56px}#dealt .tall h3{font-size:22px;margin:0 0 4px}#dealt .tall p{font-size:17px;margin-bottom:9px}
+#text{border-radius:14px 14px 0 0;padding:14px calc(var(--side) + 84px) 0 var(--side)}#text h1{font-size:29px;margin-bottom:3px}#text p{font-size:17px;line-height:1.35;margin-bottom:.35em}
+#go{border-radius:0;padding:8px var(--side) 14px;display:flex;flex-wrap:wrap;gap:8px}#go .plain{min-height:44px;padding:4px 11px;font-size:17px}#go .back{font-size:17px;padding:0 4px}
+#pile{width:70px;right:var(--side);bottom:auto;padding:0;margin-top:-34px;background:none;font-size:14px}#pile span{height:58px;width:40px;margin-bottom:4px}#pile i{height:52px;border-width:3px}#pile i.none{background:#fff}
+#pile b{background:#fff;border-radius:3px;padding:1px 4px;white-space:nowrap}#dealt .card .whens{padding:0}.long{display:none}.short{display:inline}#call .long{display:none}}
+@media(max-width:1020px) and (max-height:760px){#dealt .tall>svg{display:none}#body p+p{display:none}}
+@media(max-width:400px){nav a,nav a:first-child{padding:0 10px;font-size:16px}nav a:first-child{font-size:18px}}
+@media print{#mine{display:block}#mine .card{display:block;min-height:0;box-shadow:none;break-inside:avoid;margin-bottom:20px}#mine .card>svg,#mine .back,#mine textarea:placeholder-shown{display:none}}
+</style></head><body>
+<a class="skip" href="#list">Skip to the list of stops</a>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="back" viewBox="0 0 264 400"><rect width="264" height="400" rx="14" fill="#E4EDF0"/><rect x="13" y="13" width="238" height="374" rx="7" fill="#27467D"/>
+<path d="M132 372C126 280 138 130 132 36" stroke="#AABFB2" stroke-width="6" fill="none"/><g id="lv"><path id="lf" fill="#AABFB2" d="M132 330C152 280 200 262 232 268 224 304 186 334 132 330Z"/><path fill="#8C98AD" d="M132 330C168 314 204 292 232 268 224 304 186 334 132 330Z"/><use href="#lf" y="-92"/><path fill="#8C98AD" d="M132 238C168 222 204 200 232 176 224 212 186 242 132 238Z"/><use href="#lf" y="-184"/><path fill="#8C98AD" d="M132 146C168 130 204 108 232 84 224 120 186 150 132 146Z"/></g><use href="#lv" transform="matrix(-1 0 0 1 264 -14)"/><circle cx="132" cy="40" r="15" fill="#E4EDF0"/></symbol></defs></svg>
+<header id="top"><nav aria-label="Main"><a href="#top">Ale SQB</a><button id="reset" type="button">Reset journey</button></nav>
+<canvas id="scene" aria-hidden="true"></canvas>
+<div id="mote" aria-hidden="true"><i></i></div>
+<div id="here"><div id="text"><h1 id="name" tabindex="-1">The gate</h1><div id="body"></div></div><div id="dealt" role="group" aria-label="Cards at this stop"></div><div id="go"></div></div>
+<a id="pile" href="#yours"><span aria-hidden="true"></span><b id="count"></b></a>
+</header>
+<dialog id="reply" aria-labelledby="rq"><form id="rf"><h2 id="rq"></h2><textarea id="rt" rows="4" aria-labelledby="rq" placeholder="Say it however it comes out"></textarea><div class="row"><button class="plain" id="rs">Save and keep</button><button class="back" type="button" id="rc">Not now</button></div></form></dialog>
+<a id="call" href="#book"><span class="long">Free discovery call, up to an hour.</span><u>Schedule a call</u></a>
+<main>
+<section id="yours" aria-labelledby="yh"><h2 id="yh">Your deck</h2>
+<p id="empty" style="margin-top:14px">Cards you keep along the way collect here. You can write on them, save them as a picture, or draw one on a day when that’s all you’ve got room for.</p>
+<div id="mine"></div>
+<div class="row" id="acts"><button class="plain" id="draw">Draw one for today</button><button class="plain" id="pic">Save as a picture</button><button class="plain" id="print">Print</button><button class="plain" id="clear">Start again</button><button class="plain" id="undo" hidden>Put it all back</button></div></section>
+<section id="route"><div><h2>The way you came</h2><p>The map fills in as you go. You can go straight to anything on it.</p>
+<ul id="list"></ul><button class="plain" id="whole">Show me the whole map</button></div>
+<svg id="map" viewBox="0 0 600 860" role="img" aria-label="Map of the places you have been, with your route in red"><g id="world"></g></svg></section>
+<section id="moments" aria-label="Photographs">
+<!-- To use a real photo or clip, replace the inner <div> with <img src="…" alt="…"> or <video src="…" controls playsinline></video> -->
+<figure class="photo m1"><div role="img" aria-label="Space for a photo: Light through a curtain"><span>Light through a curtain</span></div></figure><figure class="photo m2"><div role="img" aria-label="Space for a photo: A hand out of a car window"><span>A hand out of a car window</span></div></figure><figure class="photo m3"><div role="img" aria-label="Space for a photo: Friends, slightly out of focus"><span>Friends, slightly out of focus</span></div></figure>
+</section>
+<section id="about"><div><h2>It’s your story. I’m the sidekick.</h2><figure class="photo me"><div role="img" aria-label="Space for a photo: A natural photo of Ale"><span>A natural photo of Ale</span></div></figure></div><div>
+<p>I’m Ale.</p>
+<p>I listen closely, and I tend to hear the thing underneath the thing. Often it’s a story you’ve told yourself for so long that it sounds like a fact.</p>
+<p>I’ll be kind about it. I’ll also be honest, and when I think you’re letting yourself off the hook, or keeping yourself on one, I’ll say so.</p>
+<p>What you do next is yours to decide. I take my part seriously, but it’s a supporting part.</p>
+<p>I’m a CCP-certified coach, trained at Well College. I’m currently completing the exam and coaching hours for my ACC credential with the International Coaching Federation.</p></div></section>
+
+<section id="work"><h2>Working with me</h2><dl>
+<dt>Who it’s for</dt><dd><p>People who are functioning perfectly well and can’t remember when they last felt like themselves. Life has been happening to you for a while, and you’d like a say in it.</p></dd>
+<dt>What we do</dt><dd><p>We talk, one to one. We work out what you’ve been carrying, which parts of it are yours, and who you are when you’re not being useful to somebody. Then we look at what that person wants to do.</p></dd>
+<dt>When I’m not the right person</dt><dd><p>If you want a productivity system, or someone to tell you what to do, I’ll be a disappointment. Coaching isn’t therapy either. If you’re in crisis, or dealing with trauma or depression, a doctor or therapist is the better first call.</p></dd>
+<dt>How it starts</dt><dd><p>With a free discovery call of up to an hour. You tell me what’s going on, and we both work out whether I’m the right person for it.</p></dd>
+<dt>If we carry on</dt><dd><p>We put together a package that suits you, with sessions weekly or every two weeks.</p></dd>
+<dt>What it costs</dt><dd><p>There’s a sliding scale, because people have different means. We’ll settle on a price together before you commit to anything.</p><p class="todo">Draft: the price range goes here.</p></dd>
+<dt id="book">Booking a call</dt><dd><p>You pick a time on Cal.com, shown in your own time zone.</p><p class="todo">Draft: the Cal.com link goes here.</p></dd></dl></section>
+
+</main><footer>Ale SQB</footer>
+<script>
+{
+const $=i=>document.getElementById(i),KEY='longway-cards-v2',KIND={q:'A question',p:'A permission',e:'A small experiment'};
+// t: what the place says. c: its cards, as [kind, words]. next: [stop, wording of the choice].
+// Saved decks refer to cards by position, so add new cards at the end of a stop's list.
+const S=[
+{n:"The gate",x:230,y:640,r:420,t:["A small place to walk and think, for when life has been happening to you for a while.","Keep any cards you like."],c:[["p","You can start tired."],["q","What made you stop here today?"]],next:[[1,"Sit on the bench"],[2,"Climb the hill"]]},
+{n:"The bench",x:660,y:735,r:400,t:["Nothing happens here. Stay as long as you want."],c:[["p","You can sit down before you’ve earned it."],["p","Nothing has to come of this."]],next:[[3,"Go down to the pond"],[4,"Look in the shed"]]},
+{n:"The hill",x:740,y:400,r:620,t:["You can see most of your week from up here. Some of it is smaller than it felt."],c:[["q","What looks smaller from up here?"],["e","Cancel one thing this week. See who actually minds."]],next:[[3,"Head down to the pond"],[4,"Take the ridge to the shed"]]},
+{n:"The pond",x:1190,y:750,r:430,t:["Good for looking at yourself. It’s a bit wobbly, like most reflections."],c:[["q","Which compliment are you tired of living up to?"],["e","Answer “how are you?” honestly, once."]],next:[[6,"Go and light the fire"],[5,"Go into the wood"]]},
+{n:"The shed",x:1290,y:430,r:600,t:["There’s room to leave a few things. They’ll be here if you want them back."],c:[["q","What are you carrying that belongs to someone else?"],["e","Leave one thing undone on purpose. Watch what happens."]],next:[[6,"Go and light the fire"],[5,"Go into the wood"]]},
+{n:"The wood",x:1770,y:450,r:600,t:["It’s easy to lose track of time in here. You probably used to be good at that."],c:[["q","What could you do for hours when you were ten?"],["p","You can be bad at it and still love it."]],next:[[6,"Across to the fire"],[7,"Out to the open field"]]},
+{n:"The fire",x:1840,y:755,r:430,t:["Pull up a log. You’re not the only one who came the long way."],c:[["q","Who thinks you’re fine, and what haven’t you told them?"],["p","You can be loved and still be tired."]],next:[[7,"Out to the open field"],[5,"Across to the wood"]]},
+{n:"The open field",x:2430,y:610,r:560,t:["No path here. That can feel like a problem, or like a lot of room."],c:[["q","What would you like, if nobody had an opinion about it?"],["p","You’re allowed to want something impractical."]],next:[[1,"Back to the bench"],[0,"Back to the gate"]]}];
+const C={};S.forEach((p,i)=>p.c.forEach(([k,w],n)=>C[i+'-'+n]={k,w,i}));
+const fresh=()=>({route:[0],up:[],keep:[],note:{}});let s=fresh(),old=null,one=null;
+try{const v=JSON.parse(localStorage.getItem(KEY));if(v&&Array.isArray(v.route)){const r=v.route.filter(i=>S[i]);s={route:r.length?r:[0],up:(v.up||[]).filter(c=>C[c]),keep:(v.keep||[]).filter(c=>C[c]),note:v.note||{},all:!!v.all}}}catch{}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(s))}catch{}};
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;return e};
+const calm=matchMedia('(prefers-reduced-motion:reduce)');
+
+const tree=(x,y,z=1)=>`<g transform="translate(${x} ${y}) scale(${z})"><path class="b" d="M-5 0V-70H5V0Z"/><path class="t" d="M0-190C46-186 56-120 48-84 40-48-40-48-48-84-56-120-46-186 0-190Z"/><path class="b" d="M0-190C46-186 56-120 48-84 44-62 18-54 0-56 22-90 22-150 0-190Z"/></g>`;
+const art=[
+`<path class="a" d="M-70 0V-92H-54V0ZM54 0V-92H70V0Z"/><path class="a" d="M54-84 6-104V-92L54-72ZM54-52 6-72V-60L54-40ZM54-20 6-40V-28L54-8Z"/>`+tree(-150,6,.95)+tree(150,20,.7),
+`<path class="b" d="M-66 0V-40H-56V0ZM56 0V-40H66V0Z"/><path class="a" d="M-84-46H84V-34H-84ZM-80-84H80V-72H-80ZM-80-66H80V-54H-80Z"/>`+tree(120,4,1.15),
+tree(0,4,1.5)+`<path class="b" d="M-120 14C-116-10-84-14-76 14ZM84 20C90-2 124-4 132 20Z"/>`,
+`<g transform="translate(200 -4)"><path class="w" d="M-150 12C-140-26 130-34 156 4 160 44-130 50-150 12Z"/><path class="ln" stroke-width="5" d="M-84 10H-20M10-6H84M20 24H70"/><path class="ln" stroke-width="6" d="M-146 0V-66M-132 0V-88M-118 0V-56"/><path class="a" d="M-138-88H-126V-60H-138ZM-152-66H-140V-42H-152Z"/></g>`,
+`<path class="a" d="M-70 0V-84L0-128 70-84V0Z"/><path class="b" d="M20 0V-115L70-84V0Z"/><path class="w" d="M-84-76 0-134 84-76V-92L0-150-84-92ZM-40 0V-62H-4V0Z"/>`+tree(-140,10,.8),
+[[-190,0,1],[-120,24,1.2],[-60,-6,.95],[80,-4,1.1],[150,22,1.3],[215,4,.95]].map(a=>tree(...a)).join(''),
+`<path class="hot" d="M0-92C12-64 40-54 34-22 28 2-28 2-34-22-38-46-10-56 0-92Z"/><path class="b" d="M-54-10 48 6 46 20-56 4ZM-48 6 54-10 56 4-46 20Z"/><path class="a" d="M-140-4H-86V16H-140ZM86-4H140V16H86Z"/>`,
+`<path class="ln" stroke-width="4" d="M0 0C40-90 60-150 128-224"/><path class="hot" d="M128-300 176-240 128-176 88-240Z"/><path class="b" d="M128-300 176-240 128-176Z" opacity=".45"/><path class="ln" stroke-width="4" d="M128-176C150-150 116-140 138-112"/>`+tree(210,20,.8)];
+const here=()=>s.route[s.route.length-1];
+// ---------- The place: x is left/right, z is forward. The camera always looks forward. ----------
+const P=[[0,0],[-450,1400],[450,1400],[-450,2800],[450,2800],[450,4200],[-450,4200],[0,5600]],UP=[0,0,300,-20,130,60,0,110];
+const height=(x,z)=>{let y=14*Math.sin(x/210+z/330)+9*Math.sin(z/170);for(let i=0;i<8;i++)if(UP[i]){const a=x-P[i][0],b=z-P[i][1];y+=UP[i]*Math.exp(-(a*a+b*b)/217800)}return y};
+const smooth=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)};
+const EDGES=[[0,1],[0,2],[1,3],[1,4],[2,4],[2,3],[3,6],[3,5],[4,5],[4,6],[5,7],[6,7]];
+const along=(a,b,z)=>P[a][0]+(P[b][0]-P[a][0])*smooth((z-P[a][1])/(P[b][1]-P[a][1]));
+const near=(x,z)=>{let b=0,d=1e9;P.forEach((p,i)=>{const e=Math.hypot(p[0]-x,p[1]-z);if(e<d){d=e;b=i}});return b};
+const side=i=>P[i][0]>0?-1:1;                       // which shoulder we look over
+const spot=i=>[P[i][0]+side(i)*(i===7?40:190),P[i][1]+500]; // where each stop's landmark stands
+
+// Trees, scattered the same way every time, kept off the paths and landmarks
+const wild=[];{let r=7;const rnd=()=>(r=r*16807%2147483647)/2147483647;
+for(let n=0;n<420&&wild.length<120;n++){const x=(rnd()-.5)*3000,z=-300+rnd()*7300;
+if(EDGES.some(([a,b])=>z>P[a][1]-100&&z<P[b][1]+100&&Math.abs(along(a,b,z)-x)<150)||P.some((p,i)=>{const q=spot(i);return Math.hypot(q[0]-x,q[1]-z)<300||Math.hypot(p[0]-x,p[1]-z)<230||(z>p[1]-380&&z<p[1]+430&&Math.abs(p[0]-x)<760)})||wild.some(w=>Math.hypot(w.x-x,w.z-z)<150))continue;
+wild.push({x,z,k:.85+rnd()*.75,bush:rnd()<.28,i:near(x,z)})}}
+
+// Turn the SVG drawings into canvas shapes, so the scene and the cards share the same art
+const shapes=str=>{const v=document.createElementNS('http://www.w3.org/2000/svg','svg');v.innerHTML=str;return[...v.querySelectorAll('path')].map(e=>{let m=new DOMMatrix(),g=e.parentNode;const own=[];
+while(g&&g!==v){const t=(g.getAttribute('transform')||'');const a=/translate\(([-\d.]+) ([-\d.]+)\)/.exec(t),b=/scale\(([-\d.]+)\)/.exec(t);own.unshift(new DOMMatrix().translate(a?+a[1]:0,a?+a[2]:0).scale(b?+b[1]:1));g=g.parentNode}
+own.forEach(o=>m=m.multiply(o));const p=new Path2D;p.addPath(new Path2D(e.getAttribute('d')),m);return{p,c:e.getAttribute('class'),w:+e.getAttribute('stroke-width')||0,o:+e.getAttribute('opacity')||1}})};
+const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),mix=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t],css=c=>`rgb(${c[0]|0},${c[1]|0},${c[2]|0})`;
+const ICE=rgb('#E4EDF0'),TONE={a:['#C6D2CF','#E4EDF0'],b:['#8C98AD','#8C98AD'],w:['#B3C0C6','#27467D'],t:['#C6D2CF','#27467D'],hot:['#C6D2CF','#BF2221'],ln:['#8C98AD','#AABFB2']};for(const k in TONE)TONE[k]=TONE[k].map(rgb);
+const LAND=['#AABFB2','#A0B6A8'].map(rgb),LUSH=['#24613B','#2C6B44'].map(rgb),TRAIL=rgb('#BF2221'),PATH=rgb('#D3DFDC');
+const ART=art.map(shapes),TREE=shapes(tree(0,0)),BUSH=shapes('<path class="t" d="M-62 0C-66-40-34-56-14-48 4-74 52-58 58-24 62-10 60 0 60 0Z"/><path class="b" d="M8 0C30-14 34-40 26-58 52-54 60-30 60 0Z"/>');
+const CLOUD=new Path2D('M-270 20C-330-20-270-86-196-66-176-128-78-136-44-90 4-150 104-134 126-80 190-108 276-60 262 20 180 44-180 44-270 20Z');
+// The visitor, from behind
+const BODY=[['#27467D','M-17-16H-4V0H-17ZM4-16H17V0H4Z'],['#BF2221','M-13-136C-31-131-38-121-41-98L-50-13C-22-3 22-3 50-13L41-98C38-121 31-131 13-136Z'],['#991A1B','M29-122C36-117 39-108 41-98L50-13C42-9 34-8 27-7 33-40 33-84 29-122Z'],['#991A1B','M-30-92-33-34-30-34-26-92ZM-2-120H1V-12H-2Z'],['#D9433F','M-17-139C-8-126 8-126 17-139L20-131C10-117-10-117-20-131Z'],['#27467D','M0-179C-17-179-24-166-23-151-23-141-19-133-11-131-4-128 5-128 12-131 19-133 23-141 23-151 24-166 17-179 0-179Z'],['#3E5C90','M4-178C18-175 24-164 23-151 23-141 19-133 12-131 17-146 16-166 4-178Z']].map(([c,d])=>[c,new Path2D(d)]);
+
+// ---------- Drawing ----------
+// First person by default; add ?view=behind to the address for the over-the-shoulder view
+const FIRST=new URLSearchParams(location.search).get('view')!=='behind',LEAN=i=>FIRST?(P[i][0]?side(i)*70:0):side(i)*70;
+let glow=[-999,0],aloft=false; // true while up in the clouds
+const cv=$('scene'),g=cv.getContext('2d');let W=0,H=0,D=1;
+const me={x:0,z:0,back:230,off:50,step:0,veil:0,sky:0},open=P.map(()=>0);let busy=false,signs=[];
+const draw=()=>{if(!W)return;const wide=innerWidth>1020,f=Math.max(W*.62,H*(wide?.95:.6)),cx=W*(wide?.62:.52)-(FIRST?me.off/70*f*.17:0),hy=H*(wide?.33:.27);
+const cz=me.z-me.back,cX=FIRST?me.x+Math.sin(me.step)*4:me.x+me.off,gy=height(me.x,me.z),cy=Math.max(gy+172,height(cX,cz)+70)+Math.sin(me.step*2)*(FIRST?4:2)+smooth(me.sky)*1500,rise=smooth(me.sky)*1500,up=smooth(me.sky);
+const fog=d=>1-Math.exp(-((d/1750)**2)),sx=(x,d)=>cx+(x-cX)*f/d,sy=(y,d)=>hy+(cy-y)*f/d;
+g.setTransform(D,0,0,D,0,0);const sky=g.createLinearGradient(0,0,0,hy);sky.addColorStop(0,css(mix(rgb('#B9C8D0'),rgb('#7F90AF'),up)));sky.addColorStop(1,'#E4EDF0');g.fillStyle=sky;g.fillRect(0,0,W,H);
+// far ridges
+[[.05,'#D3DEE3',74,310],[.1,'#CBD8DB',40,230]].forEach(([m,c,a,l],n)=>{g.fillStyle=c;g.beginPath();g.moveTo(0,H);for(let x=0;x<=W+20;x+=20)g.lineTo(x,hy-a*.45-a*.5*Math.sin((x+cX*m*4)/l+n*2)-a*.22*Math.sin((x+cX*m*4)/(l*.37)));g.lineTo(W,H);g.fill()});
+const things=[];
+wild.forEach(w=>things.push({x:w.x,z:w.z,k:w.k*1.5,s:w.bush?BUSH:TREE,lit:open[w.i]}));
+P.forEach((p,i)=>{const[x,z]=spot(i);things.push({x,z,k:i===2?1.25:1.55,s:ART[i],lit:open[i],flat:i===3});
+if(open[i]<1)[[-190,-330,1.25],[210,-250,1.35],[20,120,1.7]].forEach(([a,b,k])=>things.push({x:p[0]+a+Math.sign(a)*open[i]*900,z:p[1]+b+260,k,cloud:.86*(1-open[i])}))});
+if(me.sky>0)SKY.forEach(([x,y,z,k])=>things.push({x:cX+x,y:gy+y,z:me.z+z,k,cloud:.95}));
+things.sort((a,b)=>b.z-a.z);let q=0;
+const bill=(o,d)=>{const s=f/d,X=sx(o.x,d),Y=sy(o.y??height(o.x,o.z),d);if(X<-420*s*o.k||X>W+420*s*o.k)return;const k=s*o.k,F=fog(d),al=Math.min(1,(d-130)/170);if(al<=0)return;
+g.save();g.translate(X,Y);g.scale(k,k);
+if(o.cloud){g.globalAlpha=o.cloud*al;g.fillStyle=o.y?css(mix([250,252,253],ICE,Math.min(1,d/3200))):'#EDF3F5';g.fill(CLOUD)}
+else{g.globalAlpha=al*.16*(1-F);if(!o.flat){g.fillStyle='#27467D';g.beginPath();g.ellipse(16,2,62,8,0,0,7);g.fill()}
+o.s.forEach(e=>{const c=css(mix(mix(...TONE[e.c],o.lit),ICE,F));g.globalAlpha=al*e.o;if(e.c==='ln'){g.strokeStyle=c;g.lineWidth=e.w;g.stroke(e.p)}else{g.fillStyle=c;g.fill(e.p)}})}
+g.restore()};
+const ST=80,hop=me.hop,walked=s.route.slice(1,hop?-1:undefined).map((b,n)=>[s.route[n],b]);
+for(let k=Math.floor((cz+4200)/ST);k*ST>cz+64;k--){const z=k*ST,d=z-cz,F=fog(d),par=((k%2)+2)%2;
+while(q<things.length&&things[q].z>=z){const t=things[q++],dd=t.z-cz;if(dd>130&&dd<4200)bill(t,dd)}
+const X0=-30,X1=W+30,edge=(a,b,c)=>{g.fillStyle=css(mix(c,ICE,F));g.beginPath();g.moveTo(a,H+9);for(let x=a;;x=Math.min(b,x+36)){g.lineTo(x,sy(height(cX+(x-cx)*d/f,z),d));if(x>=b)break}g.lineTo(b,H+9);g.fill()};
+edge(X0,X1,LAND[par]);
+P.forEach((p,i)=>{if(!open[i])return;const R=640*open[i]*(1+.04*Math.sin(k*1.7)),u=z-p[1]-160,w=R*R-u*u;if(w<=0)return;const h=Math.sqrt(w),a=Math.max(X0,sx(p[0]-h,d)),b=Math.min(X1,sx(p[0]+h,d));if(b>a)edge(a,b,LUSH[par])});
+// path strip from this slice to the next one nearer
+const n=z-ST,e=Math.max(60,n-cz),strip=(a,b,w,c)=>{if(z<=P[a][1]||z>P[b][1]+ST*.5)return;const x1=along(a,b,z),x2=along(a,b,n),y1=sy(height(x1,z),d),y2=sy(height(x2,n),e)+1;if(y2<y1)return;g.fillStyle=css(mix(c,ICE,F*.9));g.beginPath();g.moveTo(sx(x1-w,d),y1);g.lineTo(sx(x1+w,d),y1);g.lineTo(sx(x2+w,e),y2);g.lineTo(sx(x2-w,e),y2);g.fill()};
+EDGES.forEach(([a,b])=>strip(a,b,34,PATH));
+walked.forEach(([a,b])=>{if(P[b][1]>P[a][1])strip(a,b,6,TRAIL)});if(hop&&!FIRST&&z<=me.z+ST)strip(hop[0],hop[1],6,TRAIL)}
+// visitor, and the mote of light that keeps them company
+{const d=FIRST?330:me.back,k=f/d,w=Math.sin(me.step);g.save();if(!FIRST){g.translate(sx(me.x,d),sy(gy+rise,d));g.scale(k,k);g.rotate(w*.012);g.fillStyle='#27467D';g.globalAlpha=.2;g.beginPath();g.ellipse(8,0,54,9,0,0,7);g.fill();g.globalAlpha=1;
+BODY.forEach(([c,p],n)=>{g.fillStyle=c;g.fill(p)});}
+g.restore();
+const e=me.lead||0,D2=d+e*430,mz=me.z+e*430,X=hop&&e?along(hop[0],hop[1],Math.min(mz,P[hop[1]][1])):me.x,rt=me.off>=0?1:-1,ox=X+rt*(FIRST?30:46)*(1-e),gx=sx(ox,D2),my2=sy(height(X,mz)*e+gy*(1-e)+rise+158-e*70,D2),ms=Math.max(.3,1.15*f/D2/2.1);
+glow=[gx,my2];$('mote').style.transform=`translate(${gx}px,${my2}px) scale(${ms})`;
+// it lights the ground when it goes ahead, and the shoulder when it stays close
+g.save();g.globalCompositeOperation='soft-light';const pool=(x,y,a,b,o)=>{g.save();g.translate(x,y);g.scale(1,b/a);const q=g.createRadialGradient(0,0,0,0,0,a);q.addColorStop(0,`rgba(255,240,196,${o})`);q.addColorStop(1,'rgba(255,240,196,0)');g.fillStyle=q;g.fillRect(-a,-a,2*a,2*a);g.restore()};
+pool(gx,my2,150*f/D2,150*f/D2,.95*(1-e*.4));if(e)pool(gx,sy(height(X,mz),D2),260*f/D2,60*f/D2,e);g.restore();
+if(up){g.save();g.translate(sx(me.x,d),sy(gy+rise-(FIRST?70:4)-(1-up)*120,d));g.scale(k*.62,k*.62);g.globalAlpha=up;g.fillStyle='#FAFCFD';g.fill(CLOUD);g.restore()}}
+// name signs for the ways on
+signs=[];if(!busy&&!aloft){g.font='500 18px "Alegreya Sans",Optima,sans-serif';g.textAlign='center';
+// things a name must stay clear of, as [left, top, right, bottom]: open or small cards, the text panel, the top buttons, the light
+const h=$('here'),box=e=>[h.offsetLeft+e.offsetLeft,h.offsetTop+e.offsetTop,h.offsetLeft+e.offsetLeft+e.offsetWidth,H],solid=[...$('dealt').children,$('text')].map(box);solid.push([0,0,W,62]);if(wide){const p=$('pile');solid.push([p.offsetLeft,p.offsetTop,W,H])}
+if(!FIRST){const k=f/me.back,x=sx(me.x,me.back);solid.push([x-34*k,sy(gy+179,me.back),x+34*k,H])}
+const light=[glow[0]-52,glow[1]-68,glow[0]+52,glow[1]+68];
+S[here()].next.forEach(([j])=>{const[x,z]=P[j],d=z-cz;if(d<500)return;const w=g.measureText(S[j].n).width+26,X=Math.max(w/2+8,Math.min(W-w/2-8,sx(x,d))),Y0=Math.max(88,Math.min(H-80,sy(height(x,z),d)+6));
+const free=(X,Y,all)=>all.every(b=>X+w/2+7<=b[0]||X-w/2-7>=b[2]||Y+24<=b[1]||Y-24>=b[3]),taken=signs.map(q=>[q[0]+6,q[1]+6,q[0]+q[2]-6,q[1]+q[3]-6]);
+let best=null;for(const all of [[...solid,...taken,light],[...solid,...taken]]){for(let dx=0;dx<=W&&!best;dx+=12)for(const mx of dx?[X-dx,X+dx]:[X]){if(mx<w/2+8||mx>W-w/2-8)continue;for(let Y=86;Y<H-40;Y+=6)if(free(mx,Y,all)){const c=Math.abs(Y-Y0)+dx*1.5;if(!best||c<best[2])best=[mx,Y,c]}}if(best)break}
+if(!best)return;const[L,Y]=best;
+g.fillStyle='#fff';g.beginPath();g.roundRect(L-w/2,Y-17,w,34,[3,9,4,8]);g.fill();g.fillStyle='#27467D';g.fillText(S[j].n,L,Y+6);signs.push([L-w/2-6,Y-23,w+12,46,j])})}
+if(me.veil){g.globalAlpha=me.veil;g.fillStyle='#E4EDF0';g.fillRect(0,0,W,H);g.globalAlpha=1}};
+// [left/right, height, distance, size] of the clouds overhead
+const SKY=[[-1500,1330,3300,3],[-300,1300,3500,2.8],[900,1340,3200,3.1],[2000,1310,3400,3],[-1000,1390,2300,2],[500,1360,2100,2.1],[1500,1420,2200,1.9],[-650,1320,1350,1.5],[760,1330,1250,1.5],[-150,1270,1050,1.6],[-1200,1760,2800,1.3],[700,1840,3000,1.5],[430,1290,520,1.1],[-420,1260,480,1.1]];
+const size=()=>{if(!busy)me.back=BACK();const b=cv.getBoundingClientRect();D=Math.min(2,devicePixelRatio||1);W=b.width;H=b.height;cv.width=W*D;cv.height=H*D;draw()};
+
+// ---------- Moving ----------
+let run=0,finish=null;const BACK=()=>FIRST?50:innerWidth>1020?345:290;
+const settle=()=>{const i=here();me.x=P[i][0];me.z=P[i][1];me.off=LEAN(i);me.back=BACK();me.step=me.veil=me.lead=0;me.hop=null;me.sky=aloft?1:0;P.forEach((_,k)=>open[k]=s.route.includes(k)?1:0)};
+const travel=(from,to,done)=>{const n=++run,a=P[from],b=P[to],ahead=b[1]>a[1]&&EDGES.some(e=>e[0]===from&&e[1]===to),level=b[1]===a[1],was=open.slice(),o0=LEAN(from),o1=LEAN(to);
+const end=()=>{run++;finish=null;busy=false;cv.classList.remove('moving');settle();draw();done()};
+if(calm.matches){end();return}
+busy=true;finish=end;cv.classList.add('moving');const T=ahead?3600:level?2600:1000,t0=performance.now();if(ahead)me.hop=[from,to];
+const tick=now=>{if(n!==run)return;const t=Math.min(1,(now-t0)/T);
+if(ahead||level){const e=smooth(t);me.z=ahead?a[1]+(b[1]-a[1])*e:a[1];me.x=ahead?along(from,to,me.z):a[0]+(b[0]-a[0])*e;me.off=o0+(o1-o0)*e;me.back=BACK()+(FIRST?0:70)*Math.sin(Math.PI*e);me.step=e*(ahead?26:18);me.lead=ahead?Math.min(1,Math.sin(Math.PI*e)*1.5):0;open[to]=Math.max(was[to],smooth((t-.3)/.7))}
+else{me.veil=t<.5?smooth(t*2):smooth(2-t*2);if(t>=.5&&me.z!==b[1]){const v=me.veil;settle();me.veil=v}}
+draw();if(t<1)requestAnimationFrame(tick);else end()};requestAnimationFrame(tick)};
+const halt=()=>{run++;busy=false;finish=null;cv.classList.remove('moving');$('here').classList.remove('away');$('here').inert=false};
+const lift=to=>{if(busy)return;aloft=to;$('here').classList.add('away');$('here').inert=true;if($('top').getBoundingClientRect().top<-60)$('top').scrollIntoView();
+const n=++run,end=()=>{run++;finish=null;busy=false;cv.classList.remove('moving');settle();draw();arrive()};if(calm.matches){end();return}
+busy=true;finish=end;const t0=performance.now(),tick=now=>{if(n!==run)return;const t=Math.min(1,(now-t0)/2600);me.sky=to?t:1-t;draw();if(t<1)requestAnimationFrame(tick);else end()};requestAnimationFrame(tick)};
+cv.onclick=e=>{if(busy){finish&&finish();return}const b=cv.getBoundingClientRect(),x=e.clientX-b.left,y=e.clientY-b.top,h=signs.find(q=>x>q[0]&&x<q[0]+q[2]&&y>q[1]&&y<q[1]+q[3]);if(h)go(h[4])};
+cv.onmousemove=e=>{const b=cv.getBoundingClientRect(),x=e.clientX-b.left,y=e.clientY-b.top;cv.style.cursor=busy||signs.some(q=>x>q[0]&&x<q[0]+q[2]&&y>q[1]&&y<q[1]+q[3])?'pointer':''};
+
+// ---------- The map: blank paper until you've been there ----------
+const mx=x=>300+x*.42,my=z=>770-z*.118,way=(a,b)=>P[a][1]===P[b][1]||P[b][1]<P[a][1]?`M${mx(P[a][0])} ${my(P[a][1])}Q${mx((P[a][0]+P[b][0])/2)+(P[a][0]===P[b][0]?60:0)} ${my((P[a][1]+P[b][1])/2)+50} ${mx(P[b][0])} ${my(P[b][1])}`:`M${mx(P[a][0])} ${my(P[a][1])}C${mx(P[a][0])} ${my(P[a][1]+700)} ${mx(P[b][0])} ${my(P[b][1]-700)} ${mx(P[b][0])} ${my(P[b][1])}`;
+$('world').innerHTML=`<defs><filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="13"/></filter><mask id="known" maskUnits="userSpaceOnUse" x="0" y="0" width="600" height="860"><g filter="url(#soft)" fill="#fff" stroke="#fff"><g id="lanes" fill="none" stroke-width="70" stroke-linecap="round"></g>${P.map((p,i)=>`<circle class="hole" id="hole${i}" cx="${mx(p[0])}" cy="${my(p[1])-18}" stroke="none"/>`).join('')}</g></mask></defs>
+<rect width="600" height="860" fill="#F4F8F9"/><g mask="url(#known)"><rect width="600" height="860" fill="#AABFB2"/>
+${P.map((p,i)=>`<g class="stop" id="st${i}"><ellipse class="mound" cx="${mx(p[0])}" cy="${my(p[1])}" rx="${118+UP[i]*.1}" ry="${70+UP[i]*.08}"/></g>`).join('')}
+<g fill="none" stroke="#E4EDF0" stroke-width="5" stroke-dasharray="2 12" stroke-linecap="round">${EDGES.map(([a,b])=>`<path d="${way(a,b)}"/>`).join('')}</g>
+${wild.filter(w=>Math.abs(w.x)<680).map(w=>`<g class="stop seen" transform="translate(${mx(w.x).toFixed()} ${my(w.z).toFixed()}) scale(${(w.k*.2).toFixed(2)})">${w.bush?'<path class="t" d="M-62 0C-66-40-34-56-14-48 4-74 52-58 58-24 62-10 60 0 60 0Z"/>':tree(0,0)}</g>`).join('')}
+${P.map((p,i)=>`<g class="stop seen" transform="translate(${mx(p[0])-(i===3?55:0)} ${my(p[1])-10}) scale(${i===5?.3:.4})">${art[i]}</g>`).join('')}</g>
+<g id="trail" fill="none" stroke="#BF2221" stroke-width="6" stroke-linecap="round"></g><g id="hints" fill="none" stroke="#8C98AD" stroke-width="3" stroke-dasharray="7 8"></g>
+<g id="tags" class="sign"></g><circle id="dot" r="10" fill="#BF2221" stroke="#fff" stroke-width="4"/>`;
+const chart=()=>{const seen=i=>s.all||s.route.includes(i),i=here(),pairs=s.route.slice(1).map((b,n)=>[s.route[n],b]).filter(([a,b])=>a!==b),lanes=s.all?EDGES:pairs.filter(([a,b])=>P[b][1]>=P[a][1]);
+P.forEach((_,k)=>{$('hole'+k).classList.toggle('on',seen(k));$('st'+k).classList.toggle('seen',s.route.includes(k))});
+$('lanes').innerHTML=lanes.map(([a,b])=>`<path d="${way(a,b)}"/>`).join('');$('trail').innerHTML=pairs.map(([a,b])=>`<path d="${way(a,b)}"/>`).join('');
+$('hints').innerHTML=S[i].next.filter(([j])=>!seen(j)).map(([j])=>`<path d="${way(i,j)}"/><circle cx="${mx(P[j][0])}" cy="${my(P[j][1])}" r="24" fill="#F4F8F9"/>`).join('');
+$('tags').innerHTML=S.map((p,k)=>{if(!seen(k))return'';const w=p.n.length*10+26;return`<g transform="translate(${mx(P[k][0])} ${my(P[k][1])+36})"><rect x="${-w/2}" y="-20" width="${w}" height="32" rx="4" fill="#fff"/><text y="3">${p.n}</text></g>`}).join('');
+$('dot').style.transform=`translate(${mx(P[i][0])}px,${my(P[i][1])}px)`;
+[...$('list').children].forEach((li,k)=>{li.hidden=!seen(k)&&!S[i].next.some(([j])=>j===k);li.classList.toggle('seen',s.route.includes(k))});
+$('whole').textContent=s.all?'Cover it up again':'Show me the whole map'};
+
+// Cards: each carries a picture of the place it came from
+const VIEW=['-330 -218 720 236','-230 -200 500 215','-470 -302 980 322','20 -120 400 172','-250 -170 460 190','-350 -246 760 262','-190 -112 380 150','-120 -312 480 206'];
+const pic=i=>{const d=el('span');d.innerHTML=`<svg class="stop seen" viewBox="${VIEW[i]}" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path fill="#C3D0D4" d="M-900-900H900V900H-900Z"/><path fill="#AABFB2" d="M-900-60C-300-110 200-20 900-90V900H-900Z"/><path class="mound" d="M-520 300C-320 40-180 0 0 0S340 50 560 300Z"/>${art[i]}</svg>`;return d.firstChild};
+const base=id=>{const c=C[id],a=el('article','card'),d=el('div');d.append(el('small','',KIND[c.k]),el('h3','',c.w));a.append(pic(c.i),d);return[a,d]};
+const fly=card=>{if(calm.matches||!card.animate)return;const a=card.getBoundingClientRect(),b=$('pile').firstElementChild.getBoundingClientRect(),c=card.cloneNode(true);
+c.classList.add('fly');c.setAttribute('aria-hidden','true');c.style.cssText=`left:${a.left}px;top:${a.top}px;width:${a.width}px;height:${a.height}px;rotate:none;animation:none`;document.body.append(c);
+c.animate([{transform:'none'},{transform:`translate(${b.left+b.width/2-a.left-a.width/2}px,${b.top+b.height/2-a.top-a.height/2}px) scale(${b.width/a.width}) rotate(8deg)`,opacity:.7}],{duration:650,easing:'cubic-bezier(.5,0,.3,1)'}).onfinish=()=>c.remove()};
+const face=id=>{const[a,d]=base(id),b=el('button','plain'),set=()=>{const on=s.keep.includes(id);b.textContent=on?'Kept':'Keep';b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',(on?'Kept: ':'Keep: ')+C[id].w)};
+b.dataset.id=id;b.onclick=()=>{old=null;one=null;const on=s.keep.includes(id);s.keep=on?s.keep.filter(x=>x!==id):[...s.keep,id];save();set();if(!on)fly(a);deck()};set();
+const w=el('button','plain',s.note[id]?'Edit':'Respond'),row=el('span','pair');w.setAttribute('aria-label',(s.note[id]?'Edit your response to: ':'Respond to: ')+C[id].w);w.onclick=()=>respond(id);row.append(b,w);d.append(row);return a};
+// Writing back: a small window over the scene. Saving also keeps the card.
+const drafts={};let replying=null;
+const respond=id=>{replying=id;$('rq').textContent=C[id].w;$('rt').value=drafts[id]??s.note[id]??'';ready();$('reply').showModal();$('rt').focus()};
+const ready=()=>{$('rs').disabled=!$('rt').value.trim()&&!s.note[replying]};
+$('rt').oninput=()=>{drafts[replying]=$('rt').value;ready()};
+$('rc').onclick=()=>$('reply').close();$('reply').onclick=e=>{if(e.target===$('reply'))$('reply').close()};
+$('rf').onsubmit=e=>{e.preventDefault();if($('rs').disabled)return;const id=replying,isNew=!s.keep.includes(id);old=null;one=null;s.note[id]=$('rt').value.trim();delete drafts[id];if(isNew)s.keep.push(id);save();$('reply').close();
+const n=+id.split('-')[1],card=front(id);$('dealt').children[n].replaceWith(card);if(isNew)fly(card);deck();card.querySelector('.pair').lastChild.focus({preventScroll:true})};
+// Paste the Cal.com link between the quotes, e.g. 'https://cal.com/your-name/discovery-call'
+const CAL='';if(CAL)$('call').href=CAL;
+const picture=d=>{const x=el('span');x.innerHTML=`<svg viewBox="0 0 250 84" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path fill="#8C98AD" d="M0 0H250V84H0Z"/><path fill="#E4EDF0" d="M-10 84C-6 58 24 54 40 64 54 44 92 46 104 62 124 44 160 46 172 62 194 48 236 56 262 84Z"/>${d}</svg>`;return x.firstChild};
+const later=days=>{const d=new Date();d.setDate(d.getDate()+days);const p=n=>String(n).padStart(2,'0'),day=`${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}`,a=day+'T090000',b=day+'T091500',say='A few minutes for me',more='The walk is where you left it: '+location.href.split(/[?#]/)[0];
+const now=new Date().toISOString().replace(/[-:]|\.\d+/g,''),ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Ale SQB//Reminder//EN','BEGIN:VEVENT',`UID:${now}-${days}@alesqb.com`,'DTSTAMP:'+now,'DTSTART:'+a,'DTEND:'+b,'SUMMARY:'+say,'DESCRIPTION:'+more,'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+say,'TRIGGER:PT0S','END:VALARM','END:VEVENT','END:VCALENDAR',''].join('\r\n');
+const l=el('a');l.href=URL.createObjectURL(new Blob([ics],{type:'text/calendar'}));l.download='reminder.ics';document.body.append(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(l.href),9000);
+return[d.toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'}),'https://calendar.google.com/calendar/render?'+new URLSearchParams({action:'TEMPLATE',text:say,details:more,dates:a+'/'+b})]};
+const skyCard=(art,title,text)=>{const a=el('article','card tall'),d=el('div');d.append(el('h3','',title),el('p','',text));a.append(picture(art),d);return[a,d]};
+const skyCards=()=>{const[r,rd]=skyCard('<path fill="#fff" d="M98 16H152V70H98Z"/><path fill="#27467D" d="M98 16H152V30H98ZM108 10H113V22H108ZM137 10H142V22H137Z"/><path fill="#AABFB2" d="M106 37H115V45H106ZM121 37H130V45H121ZM136 37H145V45H136ZM106 52H115V60H106ZM136 52H145V60H136Z"/><path fill="#27467D" d="M121 52H130V60H121Z"/>','Set a reminder','Not today? Put it in your calendar and forget about it until then.');
+const row=el('div','whens'),said=el('p','said');said.setAttribute('aria-live','polite');[['Tomorrow',1],['Next week',7],['Next month',30]].forEach(([w,n])=>{const b=el('button','plain',w);b.onclick=()=>{const[day,url]=later(n),l=el('a','','Google Calendar');l.href=url;l.target='_blank';l.rel='noopener';said.replaceChildren(`${day}, 9:00. Open the file to add it, or use `,l,'.');[...row.children].forEach(x=>x.setAttribute('aria-pressed',x===b))};row.append(b)});rd.append(row,said);
+const[c,cd]=skyCard('<path fill="#24613B" d="M62 72V38C62 28 78 28 78 38V54H104V72ZM188 72V38C188 28 172 28 172 38V54H146V72Z"/><path fill="#27467D" d="M118 58H132V62H127V74H123V62H118Z"/><path fill="#fff" d="M120 49H130V57H120Z"/>','Schedule a call','Free, and up to an hour. You tell me what’s going on, and we work out whether I’m the right person.');
+if(CAL){const l=el('a','plain','Choose a time');l.href=CAL;l.target='_blank';l.rel='noopener';cd.append(l)}else cd.append(el('p','todo','Draft: the Cal.com button goes here.'));return[c,r]};
+let shown=null; // the one card that is open, if any
+const back=id=>{const n=aloft?id:+id.split('-')[1],b=el('button','down'+(s.keep.includes(id)?' kept':''));
+if(aloft){b.classList.add('mini');b.append(skyCards()[id].querySelector('svg'),el('span','',['Schedule a call','Set a reminder'][id]))}
+else if(s.up.includes(id)){b.classList.add('mini','words');b.append(pic(C[id].i),el('span','',C[id].w));b.setAttribute('aria-label',(s.keep.includes(id)?'Kept card: ':'')+C[id].w+' Open it')}
+else{b.innerHTML='<svg viewBox="0 0 264 400" preserveAspectRatio="none" aria-hidden="true"><use href="#back" width="264" height="400"/><circle cx="132" cy="40" r="15" class="berry"/></svg>';b.setAttribute('aria-label',`Turn over card ${n+1} of 2`)}
+b.setAttribute('aria-expanded','false');b.onclick=()=>show(id);return b};
+const front=id=>{const a=aloft?skyCards()[id]:face(id),x=el('button','shut');x.setAttribute('aria-label','Make this card small');x.setAttribute('aria-expanded','true');x.onclick=()=>show(null,id);a.prepend(x);return a};
+const show=(id,from)=>{const was=shown,first=id!==null&&!aloft&&!s.up.includes(id);shown=id;if(id!==null&&!aloft&&!s.up.includes(id))s.up.push(id);save();
+[...$('dealt').children].forEach((node,n)=>{const c=aloft?n:here()+'-'+n;if(c!==id&&c!==was)return;const e=c===id?front(c):back(c);e.classList.add(c===id?(first?'turned':'grow'):'shrink');node.replaceWith(e)});
+const at=aloft?(id??from):+String(id??from).split('-')[1];$('dealt').children[at].querySelector('.shut')?.focus({preventScroll:true});if(id===null)$('dealt').children[at].focus({preventScroll:true});deck();draw()};
+const deal=()=>{shown=null;if(!aloft)s.up=s.up.filter(c=>!c.startsWith(here()+'-')); // always dealt face down
+$('dealt').replaceChildren(...[0,1].map(n=>{const b=back(aloft?n:here()+'-'+n);b.style.animationDelay=350+n*110+'ms';return b}))};
+const deck=()=>{const n=s.keep.length;$('count').textContent=n?`Your deck: ${n}`:'Your deck';
+const p=$('pile').firstElementChild;p.replaceChildren(...(n?Array.from({length:Math.min(n,7)},(_,k)=>{const c=el('i');c.style.transform=`translate(${k%2?2:-1}px,${-k*2}px) rotate(${[-3,2,-1,4,-4,1,3][k]}deg)`;return c}):[el('i','none')]));
+const ids=one&&s.keep.includes(one)?[one]:s.keep;$('mine').className=ids!==s.keep?'one':'';
+$('mine').replaceChildren(...ids.map(id=>{const[a,d]=base(id),t=el('textarea'),b=el('button','back','Take it out');t.id='note'+id;t.rows=2;t.placeholder='Write on this card';t.setAttribute('aria-label','Write on the card: '+C[id].w);t.value=s.note[id]||'';t.oninput=()=>{s.note[id]=t.value;save()};
+b.setAttribute('aria-label','Take out: '+C[id].w);b.onclick=()=>{s.keep=s.keep.filter(x=>x!==id);one=null;save();deck();deal();$('yh').tabIndex=-1;$('yh').focus({preventScroll:true})};d.append(t,b);return a}));
+const began=n||s.up.length||s.route.length>1;$('empty').hidden=n>0;$('mine').hidden=!n;$('acts').hidden=!began&&!old;['pic','print'].forEach(x=>$(x).hidden=!n);$('draw').hidden=n<2;$('draw').textContent=one?'Show the whole deck':'Draw one for today';$('clear').hidden=!began;$('undo').hidden=!old;$('reset').textContent=old?'Undo reset':'Reset journey'};
+
+const two=(long,short,k='plain')=>{const b=el('button',k);b.setAttribute('aria-label',long);b.append(el('span','long',long),el('span','short',short));return b};
+const seat=()=>{const p=$('pile');if(innerWidth>1020)p.style.top='';else p.style.top=$('here').offsetTop+$('text').offsetTop+44+'px'};
+const panel=()=>{const p=S[here()];if(aloft){$('name').textContent='Above it all';$('body').replaceChildren(el('p','','Some of this is easier with company. If you’d like some, here are two ways to start.'));
+const b=el('button','plain','Back to the walk'),l=el('a','back','How I work, and what it costs');b.onclick=()=>lift(false);l.href='#work';l.style.cssText='display:inline-flex;align-items:center';$('go').replaceChildren(b,l);return}$('name').textContent=p.n;$('body').replaceChildren(...p.t.map(t=>el('p','',t)));
+$('go').replaceChildren(...p.next.map(([j,w])=>{const c=two(w,S[j].n);c.onclick=()=>go(j);return c}));
+{const c=two('Explore coaching','Coaching');c.id='explore';c.onclick=()=>lift(true);$('go').append(c)}
+if(s.route.length>1){const c=two('Turn back','Back','back');c.onclick=()=>{const from=here();s.route.pop();old=null;moved(from)};$('go').append(c)}};
+const all=()=>{panel();deal();deck();chart();$('dealt').scrollLeft=0;seat()};
+const arrive=()=>{all();draw();$('here').classList.remove('away');$('here').inert=false;seat();$('name').focus({preventScroll:true})};
+const moved=from=>{save();$('here').classList.add('away');$('here').inert=true;chart();if($('top').getBoundingClientRect().top<-60)$('top').scrollIntoView();travel(from,here(),arrive)};
+const go=j=>{if(busy)return;old=null;const from=here();if(aloft&&j===from){lift(false);return}aloft=false;me.sky=0;if(j===from){$('top').scrollIntoView();return}s.route.push(j);moved(from)};
+$('whole').onclick=()=>{s.all=!s.all;save();chart()};
+addEventListener('keydown',e=>{if(busy&&finish&&['Escape','Enter',' '].includes(e.key)){e.preventDefault();finish()}});
+$('list').append(...S.map((p,i)=>{const li=el('li'),b=el('button','',p.n);b.onclick=()=>go(i);li.append(b);return li}));
+$('draw').onclick=()=>{one=one?null:s.keep[Math.floor(Math.random()*s.keep.length)];deck()};
+// Resets straight away, and the same button puts everything back
+$('reset').onclick=()=>{if(old){s=old;old=null}else{if(!s.keep.length&&!s.up.length&&s.route.length<2&&!aloft)return;old=s;s=fresh()}aloft=false;one=null;save();halt();all();settle();draw()};
+$('print').onclick=()=>print();
+$('clear').onclick=()=>{old=s;s=fresh();aloft=false;one=null;save();halt();all();settle();draw();$('undo').focus()};$('undo').onclick=()=>{s=old;old=null;save();halt();all();settle();draw()};
+$('pic').onclick=()=>{const c=el('canvas'),g=c.getContext('2d'),wrap=(t,f)=>{g.font=f;const o=[];for(const para of t.split('\n')){let l='';for(const w of para.split(' ')){if(l&&g.measureText(l+' '+w).width>800){o.push(l);l=w}else l=l?l+' '+w:w}if(l)o.push(l)}return o};
+const F='800 54px "Alegreya Sans",sans-serif',N='38px Alegreya,Georgia,serif',rows=s.keep.map(id=>({k:S[C[id].i].n,a:wrap(C[id].w,F),b:wrap((s.note[id]||'').trim(),N)}));
+rows.forEach(r=>r.h=130+r.a.length*62+(r.b.length?r.b.length*48+14:0));const sum=rows.reduce((a,r)=>a+r.h+30,-30);c.width=1080;c.height=Math.max(1080,sum+160);
+g.fillStyle='#24613B';g.fillRect(0,0,1080,c.height);let y=(c.height-sum)/2;
+rows.forEach(r=>{g.fillStyle='#fff';g.beginPath();g.roundRect(80,y,920,r.h,22);g.fill();g.fillStyle='#27467D';g.font='500 34px "Alegreya Sans",sans-serif';g.fillText(r.k,130,y+64);g.font=F;r.a.forEach((l,n)=>g.fillText(l,130,y+130+n*62));g.fillStyle='#BF2221';g.font=N;r.b.forEach((l,n)=>g.fillText(l,130,y+136+r.a.length*62+n*48));y+=r.h+30});
+c.toBlob(b=>{const a=el('a');a.href=URL.createObjectURL(b);a.download='my-deck.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)})};
+all();settle();size();document.fonts&&document.fonts.ready.then(draw);
+const ro=new ResizeObserver(size);ro.observe(cv);new ResizeObserver(()=>{seat();if(!busy)draw()}).observe($('here'));
+}
+</script></body></html>
