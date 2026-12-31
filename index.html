@@ -12,6 +12,7 @@ nav{padding-block:12px;gap:8px}nav a,nav a:first-child{background:#ffffffe0;padd
 header{background:var(--ice);height:100svh;min-height:600px;overflow:clip}body{padding-bottom:36px}
 nav{align-items:flex-start}nav a.logo:first-child{padding:6px 12px;display:block;line-height:0}
 #call{position:fixed;z-index:8;inset:auto 0 0;height:36px;display:flex;gap:.6em;align-items:center;justify-content:center;background:var(--navy);color:var(--ice);font:500 17px/1 var(--head);text-decoration:none}#call u{text-underline-offset:.2em}#call:focus-visible{outline-color:var(--ice);outline-offset:-5px}
+#walker{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #scene{position:absolute;inset:0;width:100%;height:100%}
 .stop *{transition:fill .9s .5s,stroke .9s .5s}
 .mound{fill:#98AEA1}.a{fill:#C6D2CF}.b{fill:#8C98AD}.w{fill:#B3C0C6}.t{fill:#C6D2CF}.hot{fill:#C6D2CF}.ln{stroke:#8C98AD;fill:none}
@@ -78,7 +79,7 @@ nav{align-items:flex-start}nav a.logo:first-child{padding:6px 12px;display:block
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="back" viewBox="0 0 264 400"><rect width="264" height="400" rx="14" fill="#E4EDF0"/><rect x="13" y="13" width="238" height="374" rx="7" fill="#27467D"/>
 <path d="M132 372C126 280 138 130 132 36" stroke="#AABFB2" stroke-width="6" fill="none"/><g id="lv"><path id="lf" fill="#AABFB2" d="M132 330C152 280 200 262 232 268 224 304 186 334 132 330Z"/><path fill="#8C98AD" d="M132 330C168 314 204 292 232 268 224 304 186 334 132 330Z"/><use href="#lf" y="-92"/><path fill="#8C98AD" d="M132 238C168 222 204 200 232 176 224 212 186 242 132 238Z"/><use href="#lf" y="-184"/><path fill="#8C98AD" d="M132 146C168 130 204 108 232 84 224 120 186 150 132 146Z"/></g><use href="#lv" transform="matrix(-1 0 0 1 264 -14)"/><circle cx="132" cy="40" r="15" fill="#E4EDF0"/></symbol></defs></svg>
 <header id="top"><nav aria-label="Main"><a href="#top" class="logo"><img src="logo.svg" width="85" height="60" alt="Ale SQB"></a><button id="reset" type="button">Reset journey</button></nav>
-<canvas id="scene" aria-hidden="true"></canvas>
+<canvas id="scene" aria-hidden="true"></canvas><canvas id="walker" aria-hidden="true"></canvas>
 <div id="mote" aria-hidden="true"><i></i></div>
 <div id="here"><div id="text"><h1 id="name" tabindex="-1">The gate</h1><div id="body"></div></div><div id="dealt" role="group" aria-label="Cards at this stop"></div><div id="go"></div><div id="hint" aria-hidden="true" hidden>Touch a card</div></div>
 <a id="pile" href="#yours"><span aria-hidden="true"></span><b id="count"></b></a>
@@ -172,13 +173,18 @@ const LAND=['#AABFB2','#A0B6A8'].map(rgb),LUSH=['#24613B','#2C6B44'].map(rgb),TR
 const ART=art.map(shapes),TREE=shapes(tree(0,0)),BUSH=shapes('<path class="t" d="M-62 0C-66-40-34-56-14-48 4-74 52-58 58-24 62-10 60 0 60 0Z"/><path class="b" d="M8 0C30-14 34-40 26-58 52-54 60-30 60 0Z"/>');
 const CLOUD=new Path2D('M-270 20C-330-20-270-86-196-66-176-128-78-136-44-90 4-150 104-134 126-80 190-108 276-60 262 20 180 44-180 44-270 20Z');
 // The visitor, from behind
-const BODY=[['#27467D','M-17-16H-4V0H-17ZM4-16H17V0H4Z'],['#BF2221','M-13-136C-31-131-38-121-41-98L-50-13C-22-3 22-3 50-13L41-98C38-121 31-131 13-136Z'],['#991A1B','M29-122C36-117 39-108 41-98L50-13C42-9 34-8 27-7 33-40 33-84 29-122Z'],['#991A1B','M-30-92-33-34-30-34-26-92ZM-2-120H1V-12H-2Z'],['#D9433F','M-17-139C-8-126 8-126 17-139L20-131C10-117-10-117-20-131Z'],['#27467D','M0-179C-17-179-24-166-23-151-23-141-19-133-11-131-4-128 5-128 12-131 19-133 23-141 23-151 24-166 17-179 0-179Z'],['#3E5C90','M4-178C18-175 24-164 23-151 23-141 19-133 12-131 17-146 16-166 4-178Z']].map(([c,d])=>[c,new Path2D(d)]);
+// The visitor: a silhouette with a backpack, filled with black and white static
+const SHAPE=new Path2D('M-19-24V0H-3V-24ZM3-24V0H19V-24ZM0-181C-17-181-25-168-24-152-23-143-20-137-15-133-31-129-40-119-43-97L-50-15C-22-5 22-5 50-15L43-97C40-119 31-129 15-133 20-137 23-143 24-152 25-168 17-181 0-181Z'),
+PACK=new Path2D('M-24-122H24C35-122 40-114 40-103V-42C40-32 34-27 25-27H-25C-34-27-40-32-40-42V-103C-40-114-35-122-24-122ZM-41-72C-52-72-55-66-55-57V-43C-55-34-50-30-41-30ZM41-72C52-72 55-66 55-57V-43C55-34 50-30 41-30Z'),
+LID=new Path2D('M-24-122H24C35-122 40-114 40-103V-93C40-86 35-83 28-83H-28C-35-83-40-86-40-93V-103C-40-114-35-122-24-122Z'),POCKET=new Path2D('M-22-66H22C26-66 28-64 28-60V-42C28-38 26-36 22-36H-22C-26-36-28-38-28-42V-60C-28-64-26-66-22-66Z'),LOOP=new Path2D('M-9-122C-9-134 9-134 9-122');
+const noise=black=>{const c=document.createElement('canvas');c.width=c.height=160;const x=c.getContext('2d'),m=x.createImageData(160,160);for(let i=0;i<m.data.length;i+=4){m.data[i]=m.data[i+1]=m.data[i+2]=Math.random()<black?0:255;m.data[i+3]=255}x.putImageData(m,0,0);return c};
+const LIGHT=noise(.42),DARK=noise(.7);
 
 // ---------- Drawing ----------
-// First person by default; add ?view=behind to the address for the over-the-shoulder view
-const FIRST=new URLSearchParams(location.search).get('view')!=='behind',LEAN=i=>FIRST?(P[i][0]?side(i)*70:0):side(i)*70;
+// Over the shoulder by default; add ?view=first to the address for first person
+const FIRST=new URLSearchParams(location.search).get('view')==='first',LEAN=i=>FIRST?(P[i][0]?side(i)*70:0):innerWidth>1020?-72:-88; // the figure stands to the right of the cards
 let aloft=false; // true while up in the clouds
-const cv=$('scene'),g=cv.getContext('2d');let W=0,H=0,D=1;
+const cv=$('scene'),g=cv.getContext('2d');const wv=$('walker'),wg=wv.getContext('2d');let W=0,H=0,D=1;
 const me={x:0,z:0,back:230,off:50,step:0,veil:0,sky:0},open=P.map(()=>0);let busy=false;
 const draw=()=>{if(!W)return;const wide=innerWidth>1020,f=Math.max(W*.62,H*(wide?.95:.6)),cx=W*(wide?.62:.52)-(FIRST?me.off/70*f*.17:0),hy=H*(wide?.33:.27);
 const cz=me.z-me.back,cX=FIRST?me.x+Math.sin(me.step)*4:me.x+me.off,gy=height(me.x,me.z),cy=Math.max(gy+172,height(cX,cz)+70)+Math.sin(me.step*2)*(FIRST?4:2)+smooth(me.sky)*1500,rise=smooth(me.sky)*1500,up=smooth(me.sky);
@@ -209,22 +215,28 @@ const n=z-ST,e=Math.max(60,n-cz),strip=(a,b,w,c)=>{if(z<=P[a][1]||z>P[b][1]+ST*.
 EDGES.forEach(([a,b])=>strip(a,b,34,PATH));
 walked.forEach(([a,b])=>{if(P[b][1]>P[a][1])strip(a,b,6,TRAIL)});if(hop&&z<=(FIRST?me.reach:me.z+ST))strip(hop[0],hop[1],6,TRAIL)}
 // visitor, and the mote of light that keeps them company
-{const d=FIRST?330:me.back,k=f/d,w=Math.sin(me.step);g.save();if(!FIRST){g.translate(sx(me.x,d),sy(gy+rise,d));g.scale(k,k);g.rotate(w*.012);g.fillStyle='#27467D';g.globalAlpha=.2;g.beginPath();g.ellipse(8,0,54,9,0,0,7);g.fill();g.globalAlpha=1;
-BODY.forEach(([c,p],n)=>{g.fillStyle=c;g.fill(p)});}
+{const d=FIRST?330:me.back,k=f/d,w=Math.sin(me.step);g.save();if(!FIRST){g.translate(sx(me.x,d),sy(gy+rise,d));g.scale(k,k);g.fillStyle='#27467D';g.globalAlpha=.25;g.beginPath();g.ellipse(8,0,60,9,0,0,7);g.fill();
+me.fig=[sx(me.x,d),sy(gy+rise,d),k,w*.012,1-(me.veil||0),up,sy(gy+rise-4-(1-up)*120,d)];walker()}
 g.restore();
 const e=me.lead||0,D2=d+e*430,mz=me.z+e*430,X=hop&&e?along(hop[0],hop[1],Math.min(mz,P[hop[1]][1])):me.x,rt=me.off>=0?1:-1,ox=X+rt*(FIRST?30:46)*(1-e),gx=sx(ox,D2),my2=sy(height(X,mz)*e+gy*(1-e)+rise+158-e*70,D2),ms=Math.max(.3,1.15*f/D2/2.1);
 $('mote').style.transform=`translate(${gx}px,${my2}px) scale(${ms})`;
 // it lights the ground when it goes ahead, and the shoulder when it stays close
 g.save();g.globalCompositeOperation='soft-light';const pool=(x,y,a,b,o)=>{g.save();g.translate(x,y);g.scale(1,b/a);const q=g.createRadialGradient(0,0,0,0,0,a);q.addColorStop(0,`rgba(255,240,196,${o})`);q.addColorStop(1,'rgba(255,240,196,0)');g.fillStyle=q;g.fillRect(-a,-a,2*a,2*a);g.restore()};
 pool(gx,my2,150*f/D2,150*f/D2,.95*(1-e*.4));if(e)pool(gx,sy(height(X,mz),D2),260*f/D2,60*f/D2,e);g.restore();
-if(up){g.save();g.translate(sx(me.x,d),sy(gy+rise-(FIRST?70:4)-(1-up)*120,d));g.scale(k*.62,k*.62);g.globalAlpha=up;g.fillStyle='#FAFCFD';g.fill(CLOUD);g.restore()}}
+if(up&&FIRST){g.save();g.translate(sx(me.x,d),sy(gy+rise-(FIRST?70:4)-(1-up)*120,d));g.scale(k*.62,k*.62);g.globalAlpha=up;g.fillStyle='#FAFCFD';g.fill(CLOUD);g.restore()}}
 if(me.veil){g.globalAlpha=me.veil;g.fillStyle='#E4EDF0';g.fillRect(0,0,W,H);g.globalAlpha=1}};
+// Drawn on its own layer, so the static can flicker without repainting the whole scene
+const walker=()=>{if(FIRST||!me.fig)return;const[x,y,k,turn,a,up,cy]=me.fig,q=wg;q.setTransform(D,0,0,D,0,0);q.clearRect(0,0,W,H);q.save();q.globalAlpha=a;q.translate(x,y);q.rotate(turn);q.scale(k,k);
+const grain=(tile,p)=>{const f=q.createPattern(tile,'repeat'),s=2/k;f.setTransform(new DOMMatrix().translate(Math.random()*160*s,Math.random()*160*s).scale(s));q.fillStyle=f;q.fill(p)},line=(p,w)=>{q.strokeStyle='#fff';q.lineWidth=w;q.stroke(p)};
+q.lineJoin='round';grain(LIGHT,SHAPE);q.strokeStyle='#fff';q.lineWidth=9;q.stroke(LOOP);q.strokeStyle='#000';q.lineWidth=4;q.stroke(LOOP);line(PACK,5);grain(DARK,PACK);line(LID,2.5);grain(DARK,LID);line(POCKET,2.5);q.restore();
+if(up){q.save();q.translate(x,cy);q.scale(k*.62,k*.62);q.globalAlpha=up;q.fillStyle='#FAFCFD';q.fill(CLOUD);q.restore()}};
+setInterval(()=>{if(!FIRST&&!busy&&!calm.matches&&!document.hidden&&scrollY<H)walker()},110);
 // [left/right, height, distance, size] of the clouds overhead
 const SKY=[[-1500,1330,3300,3],[-300,1300,3500,2.8],[900,1340,3200,3.1],[2000,1310,3400,3],[-1000,1390,2300,2],[500,1360,2100,2.1],[1500,1420,2200,1.9],[-650,1320,1350,1.5],[760,1330,1250,1.5],[-150,1270,1050,1.6],[-1200,1760,2800,1.3],[700,1840,3000,1.5],[430,1290,520,1.1],[-420,1260,480,1.1]];
-const size=()=>{if(!busy)me.back=BACK();const b=cv.getBoundingClientRect();D=Math.min(2,devicePixelRatio||1);W=b.width;H=b.height;cv.width=W*D;cv.height=H*D;draw()};
+const size=()=>{if(!busy)me.back=BACK();const b=cv.getBoundingClientRect();D=Math.min(2,devicePixelRatio||1);W=b.width;H=b.height;cv.width=wv.width=W*D;cv.height=wv.height=H*D;draw()};
 
 // ---------- Moving ----------
-let run=0,finish=null;const BACK=()=>FIRST?50:innerWidth>1020?345:290;
+let run=0,finish=null;const BACK=()=>FIRST?50:innerWidth>1020?345:400;
 const settle=()=>{const i=here();me.x=P[i][0];me.z=P[i][1];me.off=LEAN(i);me.back=BACK();me.step=me.veil=me.lead=0;me.hop=null;me.sky=aloft?1:0;P.forEach((_,k)=>open[k]=s.route.includes(k)?1:0)};
 const travel=(from,to,done)=>{const n=++run,a=P[from],b=P[to],ahead=b[1]>a[1]&&EDGES.some(e=>e[0]===from&&e[1]===to),level=b[1]===a[1],was=open.slice(),o0=LEAN(from),o1=LEAN(to);
 const end=()=>{run++;finish=null;busy=false;cv.classList.remove('moving');settle();draw();done()};
